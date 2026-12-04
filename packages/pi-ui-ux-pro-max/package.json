@@ -1,0 +1,38 @@
+{
+  "name": "@giljae/pi-ui-ux-pro-max",
+  "version": "0.0.1",
+  "description": "Searchable UI/UX design intelligence for the Pi coding agent, from nextlevelbuilder/ui-ux-pro-max-skill (MIT). Not affiliated with the author.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/giljae/pi-extensions.git",
+    "directory": "packages/pi-ui-ux-pro-max"
+  },
+  "keywords": [
+    "pi-package",
+    "design",
+    "ui",
+    "ux",
+    "accessibility",
+    "design-system",
+    "frontend"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "files": [
+    "skills",
+    "prompts",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  }
+}

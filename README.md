@@ -27,6 +27,7 @@ only that one.
 | [`@giljae/pi-egm`](packages/pi-egm) | Brings the [Elephant-Goldfish Model](https://egm.dev) spec-driven workflow to Pi: an elephant drafts the spec, fresh zero-context **read-only** Goldfish reviewers stress-test it, and you approve the trade-offs. No subagent extension required. | `pi install npm:@giljae/pi-egm` |
 | [`@giljae/pi-postgres-skills`](packages/pi-postgres-skills) | Brings Microsoft's [`postgres-skills`](https://github.com/microsoft/postgres-skills) to Pi — PostgreSQL best practices, Apache AGE graph workflows, and Oracle migration — and registers the bundled PostgreSQL MCP server. Vendored (MIT). | `pi install npm:@giljae/pi-postgres-skills` |
 | [`@giljae/pi-design-skills`](packages/pi-design-skills) | Brings [Emil Kowalski's](https://emilkowal.ski) [`skills`](https://github.com/emilkowalski/skills) to Pi — UI, motion, and interaction design craft that catches the mistakes agents make. Vendored (MIT). | `pi install npm:@giljae/pi-design-skills` |
+| [`@giljae/pi-ui-ux-pro-max`](packages/pi-ui-ux-pro-max) | Brings [Next Level Builder's](https://github.com/nextlevelbuilder) [`ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) to Pi — searchable palettes, UX guidelines, stack notes, and design-system generation (Python CLI + local CSV data). Vendored (MIT). | `pi install npm:@giljae/pi-ui-ux-pro-max` |
 | [`@giljae/pi-pstack`](packages/pi-pstack) | Brings [Lauren Tan's](https://x.com/poteto) [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) to Pi — the `poteto-mode` router, 24 engineering principles, and 34 workflow skills, with a Pi harness adapter that maps the Cursor surface. Vendored (MIT). | `pi install npm:@giljae/pi-pstack` |
 | [`@giljae/pi-blueprint`](packages/pi-blueprint) | Brings [intincrab's](https://github.com/intincrab) [`blueprint`](https://github.com/intincrab/blueprint) to Pi — animated patent-sheet explainers: parts drawn in one at a time, numbered with leader lines and one plain caption per step, exported as GIF/MP4/PNG. Vendored (MIT). | `pi install npm:@giljae/pi-blueprint` |
 | [`@giljae/pi-startup-factory`](packages/pi-startup-factory) | Runs an honest startup validation pipeline on Pi — parallel market research, a GO/PIVOT/NO GO verdict, a 30 day plan, a review, and a build plan, with founder gates. A content pack over `pi-subagents` and `pi-web-access`; original work. | `pi install npm:@giljae/pi-startup-factory` |
@@ -40,6 +41,8 @@ details — start there:
   database connection setup, the bundled MCP server, and the vendoring model.
 - [`packages/pi-design-skills`](packages/pi-design-skills) — install, the
   skills, and the vendoring model.
+- [`packages/pi-ui-ux-pro-max`](packages/pi-ui-ux-pro-max) — install, the
+  skill, Python search CLI, and the vendoring model.
 - [`packages/pi-pstack`](packages/pi-pstack) — install, the skills, the Pi
   harness adapter, and the vendoring model.
 - [`packages/pi-blueprint`](packages/pi-blueprint) — install, the
@@ -74,6 +77,7 @@ pi-extensions/
 │   ├── pi-egm/          # @giljae/pi-egm
 │   ├── pi-postgres-skills/   # @giljae/pi-postgres-skills
 │   ├── pi-design-skills/     # @giljae/pi-design-skills
+│   ├── pi-ui-ux-pro-max/     # @giljae/pi-ui-ux-pro-max
 │   ├── pi-pstack/            # @giljae/pi-pstack
 │   ├── pi-blueprint/         # @giljae/pi-blueprint
 │   └── pi-startup-factory/   # @giljae/pi-startup-factory
@@ -158,6 +162,8 @@ Apache-2.0 for this repository. Vendored portions keep their upstream license:
 (MIT, Copyright (c) 2025 Microsoft Corporation) in `@giljae/pi-postgres-skills`,
 and [`emilkowalski/skills`](https://github.com/emilkowalski/skills) (MIT,
 Copyright (c) 2026 Emil Kowalski) in `@giljae/pi-design-skills`, and
+[`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+(MIT, Copyright (c) 2024 Next Level Builder) in `@giljae/pi-ui-ux-pro-max`, and
 [`cursor/plugins` `pstack`](https://github.com/cursor/plugins/tree/main/pstack)
 (MIT, Copyright (c) 2026 Lauren Tan) in `@giljae/pi-pstack`, and
 [`intincrab/blueprint`](https://github.com/intincrab/blueprint) (MIT, Copyright
