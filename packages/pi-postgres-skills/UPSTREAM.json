@@ -1,7 +1,7 @@
 {
   "repo": "https://github.com/microsoft/postgres-skills",
-  "ref": "b7908c0b53b2a292fb8286d4d4bdba7ea4690291",
-  "commit": "b7908c0b53b2a292fb8286d4d4bdba7ea4690291",
+  "ref": "eb191ef09bc0a71c64a3916e5ac9f094021e1c7e",
+  "commit": "eb191ef09bc0a71c64a3916e5ac9f094021e1c7e",
   "transforms": [
     "pi-host-pointer",
     "pi-path-separators"
@@ -54,7 +54,7 @@
     "skills/migrate-oracle-app/scripts/target-write-policy.mjs": "24bd463eabb63bd867eced59d0aae2c1355e9b7aa8af66bec10685be764f8050",
     "skills/migrate-oracle-app/scripts/unused-artifact-policy.mjs": "62c1d60ce8c03b22ea6076812791c8e22763c1eb697da6b5b5c59c09578913c4",
     "skills/migrate-oracle-app/scripts/validate-migration-artifacts.mjs": "44f8e06b810d396f291d71ccf8d5131dfad418be1155845afc3aeaaf2eb65d1f",
-    "skills/pg-graph/SKILL.md": "d8f5951167b52b06fd8950efb859183c350881176b8a7cda9f25f8d282b52174",
+    "skills/pg-graph/SKILL.md": "8bd73960c28193f6e6727288e33c3b4ff91253dfa6487f8e76b8e19136d32f30",
     "skills/pg-graph/references/azure-ai-semantic-search.md": "43e6e4a94af7e010a825bc93116cfeaa557b240144aff79e76f84bb08c85a1cd",
     "skills/pg-graph/references/context-dedup.md": "7eef9e31dc420328d42bb63e4ad4aa66ad4c7e876fe1f27f6f856616a2566d64",
     "skills/pg-graph/references/examples.md": "e6bdc173d6b4ce1056721d1c2c9e353c4e5157e6d8c8dc22ec007df79934cd4d",
@@ -62,9 +62,11 @@
     "skills/pg-graph/references/graph-augmented-rag.md": "f5415f65efba59835b8661f35e703ffb5dc31bbc5510efb4f73177225cb61886",
     "skills/pg-graph/references/graph-explainability.md": "8f85d2289704a056db07877375e46722edeafbadf00bff5d5127db0ea88c5784",
     "skills/pg-graph/references/graph-schema-introspection.md": "75aa2428e48edc0d0bfe24685d897c5df26b7f80b74c631802bc3587e154156d",
+    "skills/pg-graph/references/neo4j-agefreighter-migration.md": "acbfc98335b04ef704566d08d46d9ac8192591efba13dfb775ac141c356bee83",
     "skills/pg-graph/references/ontology-derivation.md": "7cdbb12b9f0e6937a4e752b504b47123ac09364afd5fd1d37c15c5a43ba62929",
     "skills/pg-graph/references/opencypher-age-patterns.md": "7734e5e85f9c5150c8eb84551a5097ea9e2e6a7e115b3fffe21f6dc4e5bca428",
     "skills/pg-graph/references/text-to-cypher.md": "aa1e1fe7ce15eaa795d2128bbff56d52e7d25625fd68fb3cc267e66381960aa1",
+    "skills/pg-graph/scripts/neo4j-migration-runner.mjs": "b51e970d1cfd0fd826575d9125e52ec51218b60a034fc2944beefb4e153472bc",
     "skills/postgresql-best-practices/SKILL.md": "eb5d0f91ff768ae7555d4f29d7354b6e1e351b9e5d9ddba8d3840d1e891e05a9",
     "skills/postgresql-best-practices/references/azure-postgresql-azure-ai.md": "ef0edbfab4789e21dae234e9dab0734fdf717ec6c5d6d6031cdeb203ed749e9c",
     "skills/postgresql-best-practices/references/azure-postgresql-connection-pooling.md": "a76b02ad456e5d426768a9341374cbdce3dbe1988c3cf6820f5693e48baed319",
