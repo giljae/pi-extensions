@@ -1,0 +1,40 @@
+{
+  "name": "@giljae/pi-html-slides",
+  "version": "0.0.0",
+  "description": "Beautiful single-file HTML presentations for the Pi coding agent: 34 MIT templates (vendored from beautiful-html-templates) plus a live-presentation runtime and an easy template picker. Not affiliated with the template author.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/giljae/pi-extensions.git",
+    "directory": "packages/pi-html-slides"
+  },
+  "keywords": [
+    "pi-package",
+    "slides",
+    "presentation",
+    "html",
+    "deck",
+    "templates",
+    "keynote"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "files": [
+    "skills",
+    "prompts",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "gallery.html"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  }
+}
