@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
@@ -26,4 +28,21 @@ test("facets filter and limit applies", () => {
 
 test("a nonsense query returns an empty list with exit 0", () => {
   expect(run(["zzzzqqq xyzzy qqqqq"])).toEqual([]);
+});
+
+test("a missing index exits non-zero with a message", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "pi-pick-"));
+  const copy = path.join(dir, "pick.mjs");
+  copyFileSync(script, copy);
+  let status: number | undefined;
+  let stderr = "";
+  try {
+    execFileSync(process.execPath, [copy, "pitch", "--json"], { stdio: "pipe" });
+  } catch (error) {
+    const e = error as { status?: number; stderr?: Buffer };
+    status = e.status;
+    stderr = String(e.stderr ?? "");
+  }
+  expect(status).not.toBe(0);
+  expect(stderr).toContain("template index not found");
 });

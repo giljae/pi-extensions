@@ -54,3 +54,14 @@ test("inline-fonts is a safe no-op without a font link", async () => {
   await run(process.execPath, [script, input, "--out", output]);
   expect(readFileSync(output, "utf8")).toBe("<p>no fonts here</p>");
 });
+
+test("inline-fonts leaves the input unchanged when the font CSS cannot be fetched", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "pi-slides-"));
+  const input = path.join(dir, "in.html");
+  const output = path.join(dir, "out.html");
+  const html = `<link href="https://fonts.googleapis.com/css2?family=X" rel="stylesheet"><p>x</p>`;
+  writeFileSync(input, html);
+  // Port 1 refuses the connection, so the fetch fails.
+  await run(process.execPath, [script, input, "--out", output, "--css-url", "http://127.0.0.1:1/css"]);
+  expect(readFileSync(output, "utf8")).toBe(html);
+});
