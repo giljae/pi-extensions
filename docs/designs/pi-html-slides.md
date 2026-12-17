@@ -39,7 +39,9 @@ runs the whole flow. That is the missing half this package adds.
 
 - A new package `@giljae/pi-html-slides` that turns a topic or brief into a
   **single self-contained HTML deck** the user opens and presents from the file
-  system — no server, no build step, no npm install at use time.
+  system — no server, no build step, no npm install at use time — and that **works
+  offline**: the chosen template's Latin fonts and any chart library are inlined into
+  the file, and CJK text uses a native system stack.
 - The **34 templates from `beautiful-html-templates` (MIT), vendored** at a pinned
   commit, byte-for-byte, as the visual library. `templates/index.json` drives selection.
 - One **first-party runtime** (`pi-slides`) that gives every generated deck the same
@@ -130,17 +132,21 @@ packages/
           pi-slides.js                  # first-party runtime (single file)
           pi-slides.css                 # first-party runtime styles
           base.html                     # skeleton deck with the runtime inlined + one sample section
+          vendor/
+            chart.umd.min.js            # pinned Chart.js UMD (MIT), hand-added, for chart templates
+            CHARTJS-LICENSE             # Chart.js MIT text
         references/
           selection.md                  # index.json fields, scoring, preview flow
           adapt.md                      # preserve/replace/extend; deck-stage vs inline families
           presenter.md                  # live keys, notes overlay, timer, print, laser, overview
           viewport-fit.md               # no in-slide scroll; density limits; clamp; splitting
-          portability.md                # fonts (Latin inline vs CJK stack), Chart.js, offline
+          portability.md                # offline: inline Latin fonts/charts; native CJK stack
           outline.md                    # narrative arc, slide-count bands, speaking notes
           anti-slop.md                  # the design guardrails
         scripts/
           pick.mjs                      # zero-dep keyword/facet picker
           gallery.mjs                   # builds gallery.html from index.json (dev-time)
+          inline-fonts.mjs              # fetch a deck's Google Fonts and emit base64 @font-face
     tests/
       vendor.test.ts
       package.test.ts
@@ -171,6 +177,13 @@ re-resolve at implementation and record the SHA in `UPSTREAM.json`).
 - Excluded by not being included: `screenshots/` (102 PNGs), `scripts/`, the upstream
   `README.md`, `AGENTS.md`, `package.json`, and repo metadata.
 
+One third-party asset is **hand-added, not vendored**, because the vendor core is one
+repo per package and `UPSTREAM.json` is one record per package: a pinned **Chart.js**
+UMD build, for the three chart templates (`cartesian`, `coral`, `retro-windows`). It is
+committed under `skills/html-slides/runtime/vendor/` with its MIT license, recorded in
+`NOTICE`, and guarded by a test that asserts its version marker. This is the same
+"hand-added, outside the hashed roots" pattern as a package `LICENSE`.
+
 Facts the design relies on (verified during recon):
 
 - 34 template directories, each with `template.html`, `template.json`, and `design.md`
@@ -179,7 +192,8 @@ Facts the design relies on (verified during recon):
   `deck-stage.js` (fixed 1920×1080, scaled, notes JSON, print); **24** use a hand-rolled
   inline `.slides > .slide.active` script (viewport-first, `vw`/`vh` sizing).
 - 33/34 load fonts from Google Fonts via CDN; 3 (`cartesian`, `coral`, `retro-windows`)
-  also load Chart.js from a CDN.
+  also load Chart.js from a CDN. Both are removed and inlined by the offline step, so the
+  delivered deck makes no external requests.
 
 `UPSTREAM.json` records repo, commit, `transforms: []`, and per-file SHA-256 scoped to
 `skills/html-slides/templates/**`.
@@ -236,8 +250,8 @@ template's `template.json` `navigation` value is the tell). `canvas` can be forc
 viewport template when the user explicitly wants identical output on any screen.
 
 `runtime/base.html` is the canonical skeleton: the runtime inlined, one example
-`<section>`, and the notes JSON. A test asserts `base.html` embeds the current
-`pi-slides.js`/`pi-slides.css` byte-for-byte so the two do not drift.
+`<section>`, and (optionally) a `speaker-notes` JSON block. A test asserts `base.html`
+embeds the current `pi-slides.js`/`pi-slides.css` byte-for-byte so the two do not drift.
 
 ## The skill (`skills/html-slides/SKILL.md`)
 
@@ -250,7 +264,8 @@ Workflow:
    outline/document.
 1. **Grouped discovery** (one message, not a dribble) — occasion/purpose, audience,
    length band, source content, images (no / yes / later), language/locale, and whether
-   to write speaker notes. Skipped only when the brief already answers every item.
+   to add speaker notes (**off unless the user asks**). Skipped only when the brief
+   already answers every item.
 2. **Template selection (show, don't tell)** —
    a. Run `scripts/pick.mjs "<their words>"` (or read `templates/index.json`) to shortlist
       **three** templates by mood/tone/occasion/formality/density/scheme. Lead with tone,
@@ -261,12 +276,18 @@ Workflow:
    c. Let the user pick; accept "you choose" and "mix".
 3. **Build** — clone the chosen template's design system (`design.md` tokens + the
    relevant CSS and component grammar from `template.html`) onto the `pi-slides` runtime;
-   author `<section>` slides from the content; add `data-build`; write the notes JSON.
-   Preserve fonts/palette/grid/decoration; replace copy/numbers/placeholders; extend with
-   missing layouts **in the same system**. Rules live in `references/adapt.md`.
-4. **Fit check** — no in-slide scrolling; split overflowing slides; verify at 1280×720
+   author `<section>` slides from the content; add `data-build`; write the notes JSON
+   **only if the user asked**. Preserve fonts/palette/grid/decoration; replace
+   copy/numbers/placeholders; extend with missing layouts **in the same system**. Rules
+   live in `references/adapt.md`.
+4. **Make it offline** — run `scripts/inline-fonts.mjs` on the deck to fetch the chosen
+   template's Google Fonts and replace the `<link>`s with base64 `@font-face` rules; if a
+   chart template was chosen, inline `runtime/vendor/chart.umd.min.js` and drop the CDN
+   script. If the generation machine has no network, fall back to the layered system
+   stack and say so. Rules live in `references/portability.md`.
+5. **Fit check** — no in-slide scrolling; split overflowing slides; verify at 1280×720
    and one project-style viewport.
-5. **Deliver** — open the file, report the path, the template, the slide count, and the
+6. **Deliver** — open the file, report the path, the template, the slide count, and the
    keys (`→` next, `Esc` overview, `N` notes, `F` fullscreen, `L` laser, `B` blackout).
 
 References are read on demand: `selection.md`, `adapt.md`, `presenter.md`,
@@ -322,8 +343,8 @@ previews → build → open the file). It mirrors `/ui-ux` and `/blueprint`.
   `deck-stage.js` is only ever loaded by a browser opening a template preview, never
   `require()`d by our tools.
 - `LICENSE` is our MIT (Copyright (c) 2026 giljae). `NOTICE` carries the
-  `beautiful-html-templates` MIT attribution; the README repeats it and says "not
-  affiliated with the author".
+  `beautiful-html-templates` MIT attribution and the Chart.js MIT attribution; the
+  README repeats the template attribution and says "not affiliated with the author".
 - `README.md`: what the package is, `pi install npm:@giljae/pi-html-slides`, `/slides`,
   the skill flow, the 34-template gallery, the runtime keys, the portability notes,
   MIT attribution.
@@ -347,6 +368,11 @@ previews → build → open the file). It mirrors `/ui-ux` and `/blueprint`.
 - `packages/pi-html-slides/tests/pick.test.ts` — `node scripts/pick.mjs "<query>" --json`
   returns a ranked list whose slugs all exist; facet flags filter; unknown query returns
   an empty list, not an error.
+- `packages/pi-html-slides/tests/offline.test.ts` — `runtime/vendor/chart.umd.min.js`
+  exists and carries the pinned version marker, with `CHARTJS-LICENSE` beside it;
+  `scripts/inline-fonts.mjs` on a fixture HTML with a Google Fonts `<link>` emits a
+  `@font-face` block and removes the `<link>`, and is a no-op (with a printed warning) on
+  input that has no font link.
 - `packages/pi-html-slides/tests/skill.test.ts` — `SKILL.md` frontmatter has
   `name`/`description`; every `references/*.md` it names exists.
 - Repo-level `tests/packages.test.ts` covers the manifest automatically.
@@ -366,9 +392,11 @@ Live (before the README claims support):
    `/skill:html-slides` resolves, and `/slides` expands.
 2. Run one end-to-end deck from a real brief: select a template via previews, generate the
    file, open it from `file://`, and confirm — no in-slide scroll; `→` steps builds then
-   advances; `Esc`/`N`/`F`/`L`/`B` work; `Ctrl+P` gives one page per slide; it still looks
-   right offline (fonts fall back cleanly, or the chosen template needs no network).
-3. Open `gallery.html` from the install directory and confirm all 34 previews render.
+   advances; `Esc`/`N`/`F`/`L`/`B` work; `Ctrl+P` gives one page per slide.
+3. **Offline check**: open the generated file with the network disabled (or DevTools
+   offline) and confirm the fonts render and a chart template still draws — i.e. the deck
+   makes no external requests. A CJK deck intentionally falls back to the system stack.
+4. Open `gallery.html` from the install directory and confirm all 34 previews render.
 
 ## Risks and mitigations
 
@@ -376,7 +404,7 @@ Live (before the README claims support):
 | --- | --- | --- |
 | A generated deck ports a template badly (fonts, palette, or grid drift) | Off-brand, "template recolored" output | `references/adapt.md` preserve/replace/extend rules; the skill works from the template's own `design.md` tokens; `anti-slop.md` names the failure modes |
 | 24 templates are viewport-first, not fixed-canvas | Canvas mode would require rewriting their units | Fit-agnostic runtime: `data-fit="viewport"` keeps the template's native system; `canvas` is opt-in |
-| CDN fonts or Chart.js unavailable when presenting offline | Silent fallback or a blank chart | `references/portability.md`: inline Latin fonts as base64 or use layered fallback stacks; a native CJK stack for CJK; Chart.js inlined from a vendored copy when a chart template is chosen |
+| CDN fonts or Chart.js when presenting offline | A live deck falls back or shows a blank chart | Offline is the default: `scripts/inline-fonts.mjs` base64-inlines the chosen template's Latin fonts, chart templates inline the vendored `chart.umd.min.js`, and CJK uses a native system stack; the live verification opens the file with the network off |
 | A template's demo deck is short, but the user's content is long | Overflowed or padded slides | `viewport-fit.md` density limits + "split, never scroll"; the skill designs the missing layouts in-system |
 | The gallery's 34 iframes are heavy | Slow first open | `loading="lazy"`, scaled fixed-size cards; the gallery is a browse aid, not a build dependency |
 | Upstream renames a template or moves `index.json` | Sync silently drops templates | `--check` blocks drift; `vendor.test.ts` asserts a floor (`>= 34`) and the per-slug `template.json`; the descriptor fails loudly if the mapped paths are absent |
@@ -401,10 +429,13 @@ Live (before the README claims support):
 1. Add `scripts/vendors/pi-html-slides.ts` and its descriptor unit test.
 2. Vendor the tree (`npx tsx scripts/run-vendor-sync.ts pi-html-slides`), add
    `UPSTREAM.json`, and add the vendor integrity test.
-3. Author the first-party runtime (`pi-slides.js`/`.css`, `base.html`) and its test.
+3. Author the first-party runtime (`pi-slides.js`/`.css`, `base.html`), the hand-added
+   `runtime/vendor/chart.umd.min.js` + `CHARTJS-LICENSE`, `scripts/inline-fonts.mjs`, and
+   their tests.
 4. Author `SKILL.md`, the `references/*.md`, `scripts/pick.mjs`, `scripts/gallery.mjs`,
    `gallery.html`, and `prompts/slides.md`.
-5. Add `package.json`, `LICENSE`, `NOTICE`, `README.md`, and the slug test.
+5. Add `package.json`, `LICENSE`, `NOTICE` (template + Chart.js attribution),
+   `README.md`, and the slug test.
 6. Run the offline suite, then `npm publish --dry-run --workspace packages/pi-html-slides`;
    add the `patch` changeset and commit. `release.yml` publishes `0.0.1` on merge.
 
@@ -425,10 +456,10 @@ No blocking questions remain. Three points the draft left open are settled here:
 1. **Fit default** — there is no single default. Fit follows the template family
    (`deck-stage` → `canvas`, inline → `viewport`); the skill reads `template.json`'s
    `navigation` value to choose. Forcing `canvas` stays available on request.
-2. **Speaker notes** — **on by default** for a new deck. The user's primary use is a live
-   talk; the notes overlay is a headline feature, and the notes are cheap to generate.
-   Discovery still offers to skip them.
-3. **Chart templates offline** — the three Chart.js templates keep their CDN link by
-   default, and `portability.md` states they need the network (or an inlined Chart.js).
-   The skill inlines Chart.js only when the user asks for an offline deck. No second
-   vendored artifact is shipped.
+2. **Speaker notes** — **off by default**. The user does not want them unless asked; the
+   runtime still ships the `N` notes overlay, and discovery offers notes as an opt-in.
+3. **Offline by default** — the deck must present with no network. The skill inlines the
+   chosen template's Latin fonts (`inline-fonts.mjs`), inlines the pinned Chart.js UMD for
+   the three chart templates, and uses a native CJK stack (CJK webfonts are too large to
+   inline). If the generation machine is offline, the skill falls back to a layered system
+   stack and says so.
