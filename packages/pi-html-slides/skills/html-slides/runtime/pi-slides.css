@@ -1,0 +1,207 @@
+/*
+ * pi-slides — runtime styles. Namespaced `pi-`; never touches a template's
+ * own classes. The template supplies the look; this supplies the stage,
+ * step visibility, and the presentation chrome.
+ */
+
+pi-deck {
+  position: fixed;
+  inset: 0;
+  display: block;
+  background: #000;
+  overflow: hidden;
+  --pi-accent: #ffffff;
+}
+
+pi-deck[data-fit="viewport"] {
+  width: 100%;
+  height: 100%;
+}
+
+pi-deck[data-fit="canvas"] {
+  inset: auto;
+  top: 0;
+  left: 0;
+}
+
+pi-deck > .slide {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+pi-deck > .slide.active {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Builds: hidden until the presenter steps to them. */
+.pi-step-hidden {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+.pi-built {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Progress bar + counter, fading out on idle. */
+.pi-chrome {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 9998;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.pi-chrome.pi-visible {
+  opacity: 1;
+}
+
+.pi-progress {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0;
+  background: var(--pi-accent, #fff);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  transition: width 0.35s ease;
+}
+
+.pi-counter {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.14em;
+}
+
+/* Speaker notes (N) — single screen, in-tab. */
+.pi-notes {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  max-height: 42vh;
+  overflow: auto;
+  padding: 16px 22px;
+  background: rgba(0, 0, 0, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font: 500 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  white-space: pre-wrap;
+}
+
+/* Laser pointer (L). */
+.pi-laser {
+  position: fixed;
+  z-index: 10000;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #ff2d55;
+  box-shadow: 0 0 12px 4px rgba(255, 45, 85, 0.7);
+  pointer-events: none;
+}
+
+/* Blackout (B). */
+.pi-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: #000;
+}
+
+/* Overview grid (Esc). */
+.pi-overview {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  overflow: auto;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  background: rgba(8, 8, 10, 0.96);
+}
+
+.pi-thumb {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pi-thumb-inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #111;
+  outline: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pi-thumb-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: top left;
+}
+
+.pi-thumb-canvas > .slide {
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Print to PDF: one slide per page, no chrome. */
+@media print {
+  pi-deck {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    background: #fff;
+    overflow: visible;
+  }
+
+  pi-deck > .slide {
+    position: static !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pi-chrome,
+  .pi-notes,
+  .pi-laser,
+  .pi-blackout,
+  .pi-overview {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  pi-deck > .slide,
+  .pi-chrome,
+  .pi-progress {
+    transition: none !important;
+  }
+}
