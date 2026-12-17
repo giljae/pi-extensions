@@ -1,6 +1,6 @@
 {
   "name": "@giljae/pi-html-slides",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Beautiful single-file HTML presentations for the Pi coding agent: 34 MIT templates (vendored from beautiful-html-templates) plus a live-presentation runtime and an easy template picker. Not affiliated with the template author.",
   "license": "MIT",
   "repository": {
