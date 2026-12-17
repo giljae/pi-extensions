@@ -33,14 +33,19 @@ function warn(message) {
   process.stderr.write(`inline-fonts: ${message}\n`);
 }
 
-/** The first `<link>` whose href points at Google Fonts, or null. */
+/** The first font `<link>` that is a stylesheet (not a preconnect), or null. */
 function findFontLink(html) {
   const linkRe = /<link\b[^>]*>/gi;
   let match;
   while ((match = linkRe.exec(html))) {
     const tag = match[0];
     const href = /href\s*=\s*["']([^"']+)["']/i.exec(tag);
-    if (href && GOOGLE.test(href[1])) return { tag, href: href[1] };
+    if (!href || !GOOGLE.test(href[1])) continue;
+    const rel = /rel\s*=\s*["']([^"']*)["']/i.exec(tag);
+    const relValue = rel ? rel[1].toLowerCase() : "";
+    // Skip preconnect/dns-prefetch/preload hints; those point at the host, not the CSS.
+    const isStylesheet = relValue.split(/\s+/).includes("stylesheet") || /\/css/i.test(href[1]);
+    if (isStylesheet) return { tag, href: href[1] };
   }
   return null;
 }
@@ -104,5 +109,11 @@ if (!/data:font\//.test(inlined)) {
   process.exit(0);
 }
 
-writeFileSync(output, html.replace(link.tag, `<style>\n${inlined}\n</style>`));
+writeFileSync(
+  output,
+  html
+    .replace(link.tag, `<style>\n${inlined}\n</style>`)
+    // Drop the now-useless Google preconnect hints so the deck makes no external contact.
+    .replace(/<link\b[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*/gi, ""),
+);
 warn(`inlined fonts into ${output}`);

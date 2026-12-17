@@ -66,3 +66,15 @@ test("base.html embeds the runtime and the DOM contract", () => {
   expect(baseHtml).toContain("<pi-deck");
   expect(baseHtml).toContain("data-build");
 });
+
+test("the runtime is safe to inline into an HTML script/style block", () => {
+  expect(js).not.toMatch(/<\/script/i);
+  expect(css).not.toMatch(/<\/style/i);
+  const block = baseHtml.match(/<script>\n([\s\S]*?)\n<\/script>/);
+  expect(block?.[1]).toBe(js);
+});
+
+test("overlays honor the hidden attribute over their display value", () => {
+  expect(css).toMatch(/\.pi-overview\[hidden\]/);
+  expect(css).toMatch(/display:\s*none/);
+});

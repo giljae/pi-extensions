@@ -143,6 +143,15 @@ pi-deck > .slide.active {
   background: rgba(8, 8, 10, 0.96);
 }
 
+/* The `hidden` attribute must win over the display above (and any future
+   overlay that sets a display value). */
+.pi-overview[hidden],
+.pi-notes[hidden],
+.pi-laser[hidden],
+.pi-blackout[hidden] {
+  display: none;
+}
+
 .pi-thumb {
   appearance: none;
   border: 0;
@@ -240,7 +249,11 @@ pi-deck > .slide.active {
  *     <section class="slide">… elements with [data-build] …</section>
  *     …
  *   </pi-deck>
- *   <script type="application/json" id="speaker-notes">["…"]</script>
+ *   <script type="application/json" id="speaker-notes">["…"]
+ *
+ * (The notes block is a JSON array; the closing script tag is written the
+ * usual way. This comment deliberately avoids that literal sequence so the
+ * runtime can be inlined into a `<script>` block without ending it early.)
  *
  * Keys: →/↓/Space/Enter/PgDn advance (revealing builds first); ←/↑/PgUp back;
  * Home/End; digits jump; Esc overview; N notes; L laser; B blackout; F fullscreen.
@@ -474,6 +487,11 @@ pi-deck > .slide.active {
         toArray(clone.querySelectorAll("[id]")).forEach(function (n) {
           n.removeAttribute("id");
         });
+        // A thumbnail shows the whole slide: reveal every build in the clone.
+        toArray(clone.querySelectorAll("[data-build]")).forEach(function (b) {
+          b.classList.remove("pi-step-hidden");
+          b.classList.add("pi-built");
+        });
         box.appendChild(clone);
         wrap.appendChild(box);
         thumb.appendChild(wrap);
@@ -536,10 +554,15 @@ pi-deck > .slide.active {
         var n = parseInt(key, 10);
         if (n >= 1 && n <= slides.length) goto(n - 1);
       } else if (key === "Escape") {
-        toggleOverview(false);
-        toggleNotes(false);
-        toggleLaser(false);
-        toggleBlackout(false);
+        var anyOpen = overviewOpen || !notesPanel.hidden || !laser.hidden || !blackout.hidden;
+        if (anyOpen) {
+          toggleOverview(false);
+          toggleNotes(false);
+          toggleLaser(false);
+          toggleBlackout(false);
+        } else {
+          toggleOverview(true);
+        }
       } else if (key === "f" || key === "F") {
         toggleFullscreen();
       } else if (key === "n" || key === "N") {

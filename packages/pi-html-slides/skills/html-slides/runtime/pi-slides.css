@@ -136,6 +136,15 @@ pi-deck > .slide.active {
   background: rgba(8, 8, 10, 0.96);
 }
 
+/* The `hidden` attribute must win over the display above (and any future
+   overlay that sets a display value). */
+.pi-overview[hidden],
+.pi-notes[hidden],
+.pi-laser[hidden],
+.pi-blackout[hidden] {
+  display: none;
+}
+
 .pi-thumb {
   appearance: none;
   border: 0;
