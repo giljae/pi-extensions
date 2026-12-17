@@ -16,3 +16,11 @@ test("manifest follows the package conventions", () => {
   expect(existsSync(new URL("LICENSE", base))).toBe(true);
   expect(existsSync(new URL("NOTICE", base))).toBe(true);
 });
+
+test("every README image reference exists and docs ship", () => {
+  expect(pkg.files).toContain("docs");
+  const readme = readFileSync(new URL("README.md", base), "utf8");
+  const refs = [...readme.matchAll(/src="(docs\/images\/[^"]+)"/g)].map((m) => m[1]);
+  expect(refs.length).toBeGreaterThan(4);
+  for (const ref of refs) expect(existsSync(new URL(ref, base)), ref).toBe(true);
+});

@@ -51,6 +51,9 @@ details — start there:
   vendoring model.
 - [`packages/pi-startup-factory`](packages/pi-startup-factory) — install, the
   required companions, the pipeline and gates, the agents, and the run layout.
+- [`packages/pi-html-slides`](packages/pi-html-slides) — install, the `/slides`
+  command, the 34-template image gallery, the presenting keys, offline fonts and
+  charts, and the vendoring model.
 
 ## Install a package
 
@@ -81,7 +84,8 @@ pi-extensions/
 │   ├── pi-ui-ux-pro-max/     # @giljae/pi-ui-ux-pro-max
 │   ├── pi-pstack/            # @giljae/pi-pstack
 │   ├── pi-blueprint/         # @giljae/pi-blueprint
-│   └── pi-startup-factory/   # @giljae/pi-startup-factory
+│   ├── pi-startup-factory/   # @giljae/pi-startup-factory
+│   └── pi-html-slides/       # @giljae/pi-html-slides
 ├── scripts/             # repo tooling: the shared vendoring core and its CLI
 │   └── vendors/         # one descriptor per vendored package
 ├── tests/               # repo-level tests (scaffold, workflows, sync tooling)
