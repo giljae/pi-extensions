@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/giljae/pi-extensions.git",
+    "url": "git+https://github.com/giljae/pi-extensions.git",
     "directory": "packages/pi-egm"
   },
   "keywords": ["pi-package", "egm", "elephant-goldfish-model", "spec-driven-development"],
