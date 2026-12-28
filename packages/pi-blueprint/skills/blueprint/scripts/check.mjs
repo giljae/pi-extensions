@@ -9,11 +9,10 @@
 //
 // Exit code 1 when any scene has errors. Warnings are layout advice; fix them
 // unless the overlap is intended (then say so in a comment in the scene).
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import vm from 'node:vm';
+import { readScenes, SceneFileError } from './lib/scene-file.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -22,7 +21,8 @@ const BP = require(resolve(here, '../runtime/blueprint.js'));
 const files = process.argv.slice(2);
 if (!files.length) { console.error('usage: check.mjs scene.js [scene2.js ...]'); process.exit(2); }
 
-const CH = 6.6;                       // label char width at 9.5px with tracking
+const CH = 6.6;
+const READ_SPEEDS = [1, 1.8];     // reading time is checked at 1× and at the GIF's speed                       // label char width at 9.5px with tracking
 const box = (x, y, w, h) => ({ x, y, w, h });
 const hit = (a, b, pad = 0) => a.x < b.x + b.w - pad && b.x < a.x + a.w - pad && a.y < b.y + b.h - pad && b.y < a.y + a.h - pad;
 const inset = (b, d) => box(b.x + d, b.y + d, b.w - 2 * d, b.h - 2 * d);
@@ -44,12 +44,18 @@ const PORT_RE = /^([A-Za-z0-9_-]+)(?:\.(n|s|e|w|c|ne|nw|se|sw))?(?:([+-]\d+(?:\.
 const endId = r => { if (Array.isArray(r)) return null; const m = PORT_RE.exec(String(r)); return m ? m[1] : null; };
 
 let failed = 0;
+// Load every file first, so a linked part can find a scene defined in another file checked with it.
+const loaded = [];
 for (const f of files) {
-  const code = readFileSync(resolve(f), 'utf8');
+  // Scene files are read as data and never run (see scripts/lib/scene-file.mjs).
   const got = {};
-  try { vm.runInNewContext(code, { BLUEPRINT: { scene: (id, spec) => (got[id] = spec) } }, { filename: f }); }
-  catch (e) { console.log(`\n${f}\n  ERROR  the file does not run: ${e.message}`); failed++; continue; }
+  try { for (const [id, spec] of readScenes(resolve(f))) got[id] = spec; }
+  catch (e) { console.log(`\n${f}\n  ERROR  ${e instanceof SceneFileError ? e.message : 'the file cannot be read: ' + e.message}`); failed++; continue; }
   if (!Object.keys(got).length) { console.log(`\n${f}\n  ERROR  the file defines no scene (call BLUEPRINT.scene('id', { … }))`); failed++; continue; }
+  loaded.push([f, got]);
+}
+const allIds = new Set(loaded.flatMap(([, got]) => Object.keys(got)));
+for (const [f, got] of loaded) {
   for (const [id, spec] of Object.entries(got)) {
     const L = BP.layout(spec), tl = BP.compile(spec, L), W = L.W, H = L.H;
     const warn = [...L.warnings], err = [...L.errors];
@@ -185,11 +191,43 @@ for (const f of files) {
       const up = tl.marks.filter(m => m.id === pid).map(m => [m.a, m.b ?? Infinity]);
       for (const [nm, r, owner, tw] of texts) if (owner !== pid && !rects.some(x => x[0] === nm) && up.some(w => meets(w, tw)) && hit(badge, r, 1)) warn.push(`the ✓/✕ badge on "${pid}" covers ${nm}`);
     }
-    tl.steps.forEach((s, i) => { if (s.say.length > 120) warn.push(`step ${i + 1}: caption is ${s.say.length} chars; keep it under 120`); });
+    // Captions in every language: CJK characters count as two columns, like on the sheet.
+    const captions = s => s.says ? Object.entries(s.says) : [['', s.say]];
+    const inLang = k => (k && tl.langs.length > 1 ? ` (${k})` : '');
+    tl.steps.forEach((s, i) => { for (const [k, text] of captions(s)) { const c = BP.cols(text); if (c > 120) warn.push(`step ${i + 1}: caption${inLang(k)} is ${c} columns wide; keep it under 120 (a CJK character counts as 2)`); } });
+    // A default rest always leaves time to read; an explicit hold can cut it short. The last
+    // caption stays up until the sheet fades out. Check at 1× and at 1.8×, the GIF's speed: the
+    // motion speeds up but a hold stays in real seconds, so a caption gets less time at 1.8×.
+    // The suggested hold is the one that is long enough at both.
+    const short = new Map();
+    for (const speed of READ_SPEEDS) {
+      const T = speed === 1 ? tl : BP.compile(spec, BP.layout(spec), speed), P = BP.pace(T);
+      T.steps.forEach((s, i) => {
+        if (!s.held) return;
+        const up = P.real(i === T.steps.length - 1 ? T.period : s.b) - P.real(s.a), by = s.read - up;
+        if (by <= 0.05) return;
+        const need = Math.ceil((s.b - s.r + by) * 10) / 10, was = short.get(i);
+        if (!was || need > was.need) short.set(i, { speed, up, need });
+      });
+    }
+    for (const [i, x] of [...short].sort((a, b) => a[0] - b[0])) {
+      const s = tl.steps[i], [k, text] = captions(s).reduce((m, c) => (BP.cols(c[1]) > BP.cols(m[1]) ? c : m));
+      warn.push(`step ${i + 1}: caption${inLang(k)} is up ${x.up.toFixed(1)} s${x.speed === 1 ? '' : ` at ${x.speed}× (the GIF speed)`} but needs about ${s.read.toFixed(1)} s to read (${BP.cols(text)} columns at 17 a second); raise "hold" to ${x.need.toFixed(1)} or drop it for the default rest`);
+    }
+    // Linked parts open another sheet: it should exist, and the part needs its numeral, where the ↗ shows.
+    const notes = [];
+    for (const pid of L.order) {
+      const link = L.parts[pid].p.link;
+      if (!link) continue;
+      if (link === id) warn.push(`part "${pid}" links to its own scene`);
+      else if (!allIds.has(link)) notes.push(`part "${pid}" links to scene "${link}", which is not in the files checked; load its file on the page too, and check both files together`);
+      if (L.parts[pid].p.n == null) warn.push(`part "${pid}" has a link but no numeral ("n"), so nothing on the sheet shows the link`);
+    }
     const T = tl.total;
-    console.log(`\n${f}  ·  ${id}  ·  ${tl.steps.length} steps  ·  ${T.toFixed(1)} s  ·  ${L.order.length} parts, ${Object.keys(L.lines).length} lines`);
+    console.log(`\n${f}  ·  ${id}  ·  ${tl.steps.length} steps  ·  ${T.toFixed(1)} s  ·  ${L.order.length} parts, ${Object.keys(L.lines).length} lines${tl.langs.length ? '  ·  captions in ' + tl.langs.join(', ') : ''}`);
     [...new Set(err)].forEach(e => console.log('  ERROR  ' + e));
     [...new Set(warn)].forEach(w => console.log('  warn   ' + w));
+    notes.forEach(n => console.log('  note   ' + n));
     if (!err.length && !warn.length) console.log('  clean');
     if (err.length) failed++;
   }
