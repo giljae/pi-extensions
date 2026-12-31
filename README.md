@@ -32,6 +32,7 @@ only that one.
 | [`@giljae/pi-blueprint`](packages/pi-blueprint) | Brings [intincrab's](https://github.com/intincrab) [`blueprint`](https://github.com/intincrab/blueprint) to Pi — animated patent-sheet explainers: parts drawn in one at a time, numbered with leader lines and one plain caption per step, exported as GIF/MP4/PNG. Vendored (MIT). | `pi install npm:@giljae/pi-blueprint` |
 | [`@giljae/pi-startup-factory`](packages/pi-startup-factory) | Runs an honest startup validation pipeline on Pi — parallel market research, a GO/PIVOT/NO GO verdict, a 30 day plan, a review, and a build plan, with founder gates. A content pack over `pi-subagents` and `pi-web-access`; original work. | `pi install npm:@giljae/pi-startup-factory` |
 | [`@giljae/pi-html-slides`](packages/pi-html-slides) | Turns a topic or brief into a single-file HTML deck you open and present from disk — 34 MIT templates vendored from `beautiful-html-templates`, a live-presentation runtime (builds, notes, laser, overview, print), an easy three-layer template picker, and offline fonts and charts. Vendored templates; original runtime and skill. | `pi install npm:@giljae/pi-html-slides` |
+| [`@giljae/pi-pixelcore`](packages/pi-pixelcore) | Brings [`xikhar/pixelcore`](https://github.com/xikhar/pixelcore) to Pi — lit, layered, living pixel art: stills, seamless loops, films, games, character sheets and UI screens built on a bundled zero-dependency WebGL2 engine with computed 2D light, plus Node tools to plan, preview, capture and record to PNG/GIF/MP4. Vendored (MIT). | `pi install npm:@giljae/pi-pixelcore` |
 
 More packages land here over time. Each has its own README with the full
 details — start there:
@@ -54,6 +55,9 @@ details — start there:
 - [`packages/pi-html-slides`](packages/pi-html-slides) — install, the `/slides`
   command, the 34-template image gallery, the presenting keys, offline fonts and
   charts, and the vendoring model.
+- [`packages/pi-pixelcore`](packages/pi-pixelcore) — install, the `/pixelcore`
+  command, the requirements (Node 22+, Chrome, the Windows `CHROME=` note,
+  optional ffmpeg), the scratch-project workflow, and the vendoring model.
 
 ## Install a package
 
@@ -85,7 +89,8 @@ pi-extensions/
 │   ├── pi-pstack/            # @giljae/pi-pstack
 │   ├── pi-blueprint/         # @giljae/pi-blueprint
 │   ├── pi-startup-factory/   # @giljae/pi-startup-factory
-│   └── pi-html-slides/       # @giljae/pi-html-slides
+│   ├── pi-html-slides/       # @giljae/pi-html-slides
+│   └── pi-pixelcore/         # @giljae/pi-pixelcore
 ├── scripts/             # repo tooling: the shared vendoring core and its CLI
 │   └── vendors/         # one descriptor per vendored package
 ├── tests/               # repo-level tests (scaffold, workflows, sync tooling)
@@ -172,7 +177,9 @@ Copyright (c) 2026 Emil Kowalski) in `@giljae/pi-design-skills`, and
 [`cursor/plugins` `pstack`](https://github.com/cursor/plugins/tree/main/pstack)
 (MIT, Copyright (c) 2026 Lauren Tan) in `@giljae/pi-pstack`, and
 [`intincrab/blueprint`](https://github.com/intincrab/blueprint) (MIT, Copyright
-(c) 2026 Ajay Chauhan) in `@giljae/pi-blueprint`. `@giljae/pi-startup-factory`
+(c) 2026 Ajay Chauhan) in `@giljae/pi-blueprint`, and
+[`xikhar/pixelcore`](https://github.com/xikhar/pixelcore) (MIT, Copyright (c)
+2026 Shikhar) in `@giljae/pi-pixelcore`. `@giljae/pi-startup-factory`
 is original work, not vendored; its pipeline shape is inspired by
 [`tiagoapolo/startup-factory`](https://github.com/tiagoapolo/startup-factory),
 which is unlicensed and contributes no code or text. See [NOTICE](NOTICE).
