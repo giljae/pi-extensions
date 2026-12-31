@@ -119,7 +119,7 @@ release tags — re-resolve at implementation time and record the SHA in `UPSTRE
 - `files` (single files, remapped):
   - `CHANGELOG.md` → `skills/pixelcore/CHANGELOG.md`
 
-That is 429 files, ~21 MB, dominated by `assets/engine/` (7.7 MB, ~290 `.js` + ~60 `.mjs`
+That is 426 files, ~21 MB, dominated by `assets/engine/` (7.7 MB, ~290 `.js` + ~60 `.mjs`
 and `.glsl.js`) and `assets/gallery/` (9.6 MB across `generated/`, `kits/`,
 `made-with-engine/`, `source/`). `UPSTREAM.json` records the repo, commit, transform names,
 and per-file SHA-256, scoped to `skills/pixelcore/**`.
