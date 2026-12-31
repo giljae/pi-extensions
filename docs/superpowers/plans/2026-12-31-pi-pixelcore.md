@@ -68,7 +68,7 @@ test("piHostNote inserts once after frontmatter and throws when present", () => 
   const doc = "---\nname: pixelcore\n---\n# pixelcore\n";
   const out = piHostNote.apply(doc, "skills/pixelcore/SKILL.md");
   expect(out.match(/On Pi, invoke this skill with/g)).toHaveLength(1);
-  expect(out.indexOf("On Pi, invoke this skill with")).toBeGreaterThan(out.indexOf("# pixelcore"));
+  expect(out.indexOf("On Pi, invoke this skill with")).toBeLessThan(out.indexOf("# pixelcore"));
   expect(() => piHostNote.apply(out, "skills/pixelcore/SKILL.md")).toThrow();
 });
 
