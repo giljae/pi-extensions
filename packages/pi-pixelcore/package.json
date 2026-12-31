@@ -1,0 +1,40 @@
+{
+  "name": "@giljae/pi-pixelcore",
+  "version": "0.0.0",
+  "description": "Lit, layered, living pixel art for the Pi coding agent: a zero-dependency WebGL2 engine, a pixel-art skill, and a Node toolchain, vendored from xikhar/pixelcore (MIT). Not affiliated with the author.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/giljae/pi-extensions.git",
+    "directory": "packages/pi-pixelcore"
+  },
+  "keywords": [
+    "pi-package",
+    "pixel-art",
+    "game",
+    "webgl2",
+    "animation",
+    "sprite",
+    "retro",
+    "gif"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "files": [
+    "skills",
+    "prompts",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ]
+  }
+}

@@ -12,8 +12,8 @@ import type { Transform, VendorSpec } from "../lib/vendor.ts";
 
 const SKILL_FILE = "skills/pixelcore/SKILL.md";
 
-const DIR_ANCHOR = "${CLAUDE_SKILL_DIR}";
-const DIR_REPLACEMENT = "the directory holding `SKILL.md`";
+const DIR_ANCHOR = "(`${CLAUDE_SKILL_DIR}`)";
+const DIR_REPLACEMENT = "(the directory holding `SKILL.md`)";
 
 const PI_NOTE_MARKER = "On Pi, invoke this skill with";
 const PI_NOTE =
@@ -53,7 +53,7 @@ export const piHostNote: Transform = {
   apply: (text) => {
     if (text.includes(PI_NOTE_MARKER)) throw new Error("Pi note already present");
     const at = frontmatterEnd(text);
-    return `${text.slice(0, at)}\n\n${PI_NOTE}\n${text.slice(at)}`;
+    return `${text.slice(0, at)}\n\n${PI_NOTE}\n${text.slice(at).replace(/^\n+/, "\n")}`;
   },
 };
 

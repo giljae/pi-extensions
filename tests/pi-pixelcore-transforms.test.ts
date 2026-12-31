@@ -15,6 +15,7 @@ test("piSkillDir rewrites the Claude Code path variable once and throws when it 
   const out = piSkillDir.apply(doc, "skills/pixelcore/SKILL.md");
   expect(out).not.toContain("CLAUDE_SKILL_DIR");
   expect(out).toContain("the directory holding `SKILL.md`");
+  expect(out).toContain("folder (the directory holding `SKILL.md`), `$S` in commands.");
   expect(() => piSkillDir.apply(out, "skills/pixelcore/SKILL.md")).toThrow();
 });
 
